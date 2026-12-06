@@ -1149,7 +1149,7 @@ function initGoogleSignIn(){
   });
 }
 window.addEventListener('load', function(){ setTimeout(initGoogleSignIn, 300); });
-var APP_VERSION = '1.182';
+var APP_VERSION = '1.183';
 var VAPID_PUBLIC_KEY = 'BAvR2FKlBVlxqD-nxMCmCHtXEFh_sBjVKdVAkmmW7JEuafxWCM_dsK-00oFuE9Tf5r3wBBr2gEIiYhAmHlANSzg';
 
 /* ── Helpers ── */
@@ -2537,6 +2537,7 @@ function renderSettings(){
               (state.idCopied?L.my_id_copied:L.my_id+': '+getUserKey())+
             '</button>'
           : '')+
+        '<button class="btn-outline" style="width:100%;margin-bottom:10px" data-role="settings-tour">'+esc(tourT().restart)+'</button>'+
         '<button class="btn-outline" style="width:100%;margin-bottom:10px" data-role="settings-export">'+L.btn_export+'</button>'+
         (hasEverSignedIn()
           ? '<button class="btn-outline" style="width:100%;margin-bottom:10px" data-role="settings-sign-out">'+L.btn_sign_out+'</button>'
@@ -3269,7 +3270,8 @@ function render(){
     // иначе одновременно видно и счётчик "1", и надпись "задач нет" — противоречиво.
     taskListHtml='';
   }else{
-    var firstRun=state.tab==='day'&&!allTasks().length&&!firstTaskSeen();
+    // 06.12.2026: примеры «Попробуйте сказать» заменены пошаговым обучением (см. «Обучение для новичка» внизу).
+    var firstRun=false;
     taskListHtml='<div style="padding:28px 0'+(firstRun?' 8px':'')+';text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.6"><div style="font-size:28px;margin-bottom:10px">✓</div>'+EMPTY_HINTS[state.tab]+'</div>'+
       (firstRun?renderFirstRunExamples():'');
   }
@@ -6219,6 +6221,7 @@ appEl.addEventListener('click',function(e){
     case 'google-signin-visual':   if(window.AndroidAuth && window.AndroidAuth.startGoogleSignIn) providerGuard('google',function(){ window.AndroidAuth.startGoogleSignIn(); }); break;
     case 'apple-signin':           if(window.AndroidAuth && window.AndroidAuth.startAppleSignIn) providerGuard('apple',function(){ window.AndroidAuth.startAppleSignIn(); }); break;
     case 'settings-export':        exportMyData(); break;
+    case 'settings-tour':          closeSettings(); setTimeout(function(){ tourStart(true); }, 450); break;
     case 'settings-clear':         state.clearConfirm=true; render(); break;
     case 'settings-clear-confirm': clearAllData(); break;
     case 'settings-clear-cancel':  state.clearConfirm=false; render(); break;
@@ -6970,6 +6973,246 @@ doSyncTasksToServer();
 fetchMyGroups();
 refreshMicPerm();
 showSwitchNote();
+
+/* ── Обучение для новичка (06.12.2026, просьба Александра) ──
+   Пошаговый гид вместо примеров «Попробуйте сказать»: затемнение экрана, «окно» вокруг нужной кнопки,
+   палец-указатель и подсказка. Шаги «нажмите» продвигаются только нажатием на подсвеченное место
+   (нажатие передаётся настоящей кнопке), шаги-пояснения — кнопкой «Далее».
+   Слой живёт ВНЕ #app: приложение перерисовывает #app целиком (innerHTML), поэтому цель ищем заново
+   каждый кадр (requestAnimationFrame) — так подсветка сама едет за открывающейся шторкой и прокруткой.
+   Запускается один раз: новичок, вошёл, задач ещё не было, на экране нет других окон. Повтор — в настройках. */
+var TOUR_DONE_KEY='vtodo-tour-done';
+var TOUR_TXT={
+ ru:{skip:'Пропустить',next:'Далее',done:'Понятно',restart:'Пройти обучение заново',of:'{i} из {n}',s:[
+  ['Создание задач','Тут вы создаёте задачи. Нажмите «+».'],
+  ['Голосом или вручную','Голосом — просто скажите, а ИИ сам поставит дату, время и важность. Вручную — заполните поля сами.'],
+  ['Ручной ввод','Давайте посмотрим, какие поля есть у задачи. Нажмите «{manual}».'],
+  ['Название','Коротко, что нужно сделать. Например: «Подготовить отчёт».'],
+  ['Описание','Подробности задачи. Сюда можно вставить длинный текст: сообщение начальника, правки или список покупок.'],
+  ['Разбить на чек-лист','ИИ одной кнопкой разобьёт описание на отдельные пункты.'],
+  ['Чек-лист','Пункты можно добавлять и вручную — напишите и нажмите «{addItem}».'],
+  ['Дата','В какой день нужно сделать задачу.'],
+  ['Напоминание','Укажите время — в этот момент придёт уведомление.'],
+  ['Готово!','Заполните задачу и нажмите «{add}» — она появится в списке. Обучение можно пройти снова в настройках.']]},
+ en:{skip:'Skip',next:'Next',done:'Got it',restart:'Replay the tour',of:'{i} of {n}',s:[
+  ['Create tasks','This is where you create tasks. Tap “+”.'],
+  ['Voice or manual','Voice — just say it, and AI sets the date, time and priority. Manual — fill in the fields yourself.'],
+  ['Manual entry','Let’s look at the task fields. Tap “{manual}”.'],
+  ['Title','What needs to be done, in short. For example: “Prepare the report”.'],
+  ['Description','Task details. You can paste a long text here: a message from your boss, edits or a shopping list.'],
+  ['Split into a checklist','With one tap, AI breaks the description into separate items.'],
+  ['Checklist','You can also add items yourself — type one and tap “{addItem}”.'],
+  ['Date','The day the task is due.'],
+  ['Reminder','Set a time — you’ll get a notification at that moment.'],
+  ['All set!','Fill in the task and tap “{add}” — it will appear in your list. You can replay this tour in Settings.']]},
+ uk:{skip:'Пропустити',next:'Далі',done:'Зрозуміло',restart:'Пройти навчання знову',of:'{i} з {n}',s:[
+  ['Створення завдань','Тут ви створюєте завдання. Натисніть «+».'],
+  ['Голосом або вручну','Голосом — просто скажіть, а ШІ сам поставить дату, час і важливість. Вручну — заповніть поля самі.'],
+  ['Ручне введення','Погляньмо, які поля є в завдання. Натисніть «{manual}».'],
+  ['Назва','Коротко, що потрібно зробити. Наприклад: «Підготувати звіт».'],
+  ['Опис','Подробиці завдання. Сюди можна вставити довгий текст: повідомлення керівника, правки або список покупок.'],
+  ['Розбити на чек-лист','ШІ однією кнопкою розібʼє опис на окремі пункти.'],
+  ['Чек-лист','Пункти можна додавати й вручну — напишіть і натисніть «{addItem}».'],
+  ['Дата','У який день потрібно виконати завдання.'],
+  ['Нагадування','Вкажіть час — у цей момент прийде сповіщення.'],
+  ['Готово!','Заповніть завдання й натисніть «{add}» — воно зʼявиться у списку. Навчання можна пройти знову в налаштуваннях.']]},
+ de:{skip:'Überspringen',next:'Weiter',done:'Verstanden',restart:'Einführung wiederholen',of:'{i} von {n}',s:[
+  ['Aufgaben erstellen','Hier erstellst du Aufgaben. Tippe auf „+“.'],
+  ['Per Stimme oder manuell','Per Stimme – sag es einfach, die KI setzt Datum, Uhrzeit und Priorität. Manuell – du füllst die Felder selbst aus.'],
+  ['Manuelle Eingabe','Schauen wir uns die Felder einer Aufgabe an. Tippe auf „{manual}“.'],
+  ['Titel','Kurz, was zu tun ist. Zum Beispiel: „Bericht vorbereiten“.'],
+  ['Beschreibung','Details zur Aufgabe. Hier kannst du einen langen Text einfügen: eine Nachricht vom Chef, Korrekturen oder eine Einkaufsliste.'],
+  ['In Checkliste aufteilen','Mit einem Tipp teilt die KI die Beschreibung in einzelne Punkte auf.'],
+  ['Checkliste','Punkte kannst du auch selbst hinzufügen – eintippen und auf „{addItem}“ tippen.'],
+  ['Datum','An welchem Tag die Aufgabe fällig ist.'],
+  ['Erinnerung','Gib eine Uhrzeit an – dann bekommst du eine Benachrichtigung.'],
+  ['Fertig!','Fülle die Aufgabe aus und tippe auf „{add}“ – sie erscheint in deiner Liste. Die Einführung kannst du in den Einstellungen wiederholen.']]},
+ fr:{skip:'Passer',next:'Suivant',done:'Compris',restart:'Revoir le guide',of:'{i} sur {n}',s:[
+  ['Créer des tâches','C’est ici que vous créez vos tâches. Touchez « + ».'],
+  ['À la voix ou à la main','À la voix : dites-le simplement, l’IA fixe la date, l’heure et la priorité. À la main : remplissez les champs vous-même.'],
+  ['Saisie manuelle','Voyons les champs d’une tâche. Touchez « {manual} ».'],
+  ['Titre','Ce qu’il faut faire, en bref. Par exemple : « Préparer le rapport ».'],
+  ['Description','Les détails de la tâche. Vous pouvez coller ici un long texte : un message de votre chef, des corrections ou une liste de courses.'],
+  ['Diviser en checklist','En une touche, l’IA découpe la description en éléments séparés.'],
+  ['Checklist','Vous pouvez aussi ajouter des éléments vous-même : écrivez-le et touchez « {addItem} ».'],
+  ['Date','Le jour où la tâche doit être faite.'],
+  ['Rappel','Indiquez une heure : vous recevrez une notification à ce moment-là.'],
+  ['C’est prêt !','Remplissez la tâche et touchez « {add} » : elle apparaîtra dans votre liste. Vous pouvez revoir ce guide dans les Réglages.']]},
+ pl:{skip:'Pomiń',next:'Dalej',done:'Rozumiem',restart:'Powtórz samouczek',of:'{i} z {n}',s:[
+  ['Tworzenie zadań','Tutaj tworzysz zadania. Stuknij „+”.'],
+  ['Głosem lub ręcznie','Głosem – po prostu powiedz, a AI ustawi datę, godzinę i priorytet. Ręcznie – wypełnij pola samodzielnie.'],
+  ['Wpisywanie ręczne','Zobaczmy, jakie pola ma zadanie. Stuknij „{manual}”.'],
+  ['Nazwa','Krótko, co trzeba zrobić. Na przykład: „Przygotować raport”.'],
+  ['Opis','Szczegóły zadania. Możesz tu wkleić długi tekst: wiadomość od szefa, poprawki albo listę zakupów.'],
+  ['Podziel na checklistę','Jednym stuknięciem AI podzieli opis na osobne punkty.'],
+  ['Checklista','Punkty możesz dodawać też ręcznie – wpisz i stuknij „{addItem}”.'],
+  ['Data','Dzień, w którym zadanie trzeba wykonać.'],
+  ['Przypomnienie','Ustaw godzinę – wtedy przyjdzie powiadomienie.'],
+  ['Gotowe!','Wypełnij zadanie i stuknij „{add}” – pojawi się na liście. Samouczek możesz powtórzyć w Ustawieniach.']]}
+};
+function tourT(){
+  if(TOUR_TXT[state.lang]) return TOUR_TXT[state.lang];
+  for(var k in TOUR_TXT) if(TRANSLATIONS[k]===L) return TOUR_TXT[k];
+  return TOUR_TXT.en;
+}
+function tourParent(id){ var e=document.getElementById(id); return e&&e.parentElement; }
+// tap:true — шаг ждёт нажатия на подсвеченное место; иначе — кнопка «Далее».
+var TOUR_STEPS=[
+  {tap:true, find:function(){ return document.querySelector('[data-role="fab-toggle"]'); }, round:true},
+  {          find:function(){ return document.querySelector('.fab-dial'); }},
+  {tap:true, find:function(){ var b=document.querySelector('[data-role="fab-dial-text"]'); return b&&b.closest('.fab-dial-item'); },
+             act:function(){ return document.querySelector('[data-role="fab-dial-text"]'); }},
+  {          find:function(){ return tourParent('qa-text'); }},
+  {          find:function(){ return tourParent('qa-desc'); }},
+  {          find:function(){ return document.querySelector('[data-role="ai-split-checklist"]'); }},
+  {          find:function(){ return tourParent('qa-cl-new'); }},
+  {          find:function(){ return tourParent('qa-date'); }},
+  {          find:function(){ return tourParent('qa-time'); }},
+  {last:true,find:function(){ return document.querySelector('[data-role="qa-save"]'); }}
+];
+var TOUR={active:false,i:0,root:null,raf:0,miss:0,scrolledFor:-1,rect:null,autoTimer:0};
+function tourDone(){ try{ return localStorage.getItem(TOUR_DONE_KEY)==='1'; }catch(e){ return true; } }
+function tourCalm(){ return !state.ask&&!state.paywall&&!state.settings&&!state.quickAdd&&!state.edit&&!state.fabOpen&&!state.selectMode; }
+function tourMaybeAuto(){
+  if(TOUR.active||TOUR.autoTimer||tourDone()) return;
+  if(!hasEverSignedIn()||storeGateActive()||state.view!=='list'||!tourCalm()) return;
+  if(allTasks().length||firstTaskSeen()) return;
+  // Пауза, чтобы человек сначала увидел экран (и окно «30 запросов», если оно сейчас откроется).
+  TOUR.autoTimer=setTimeout(function(){
+    TOUR.autoTimer=0;
+    if(!TOUR.active&&!tourDone()&&state.view==='list'&&tourCalm()&&!allTasks().length) tourStart(false);
+  },1200);
+}
+function tourStart(force){
+  if(TOUR.active) return;
+  if(force&&state.view!=='list'){ state.view='list'; render(); }
+  if(!force&&!tourCalm()) return;
+  TOUR.active=true; TOUR.i=0; TOUR.miss=0; TOUR.scrolledFor=-1;
+  var root=document.createElement('div'); root.id='tour';
+  root.innerHTML='<div class="tour-hole"></div>'+
+    '<div class="tour-hand"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#fff" stroke="#1a2236" stroke-width="1.2" stroke-linejoin="round" d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.4-.1V8.5a1.5 1.5 0 0 1 3 0v1.8a1.5 1.5 0 0 1 3 .3v1.2a1.5 1.5 0 0 1 2.6 1v3.1c0 3.6-2.6 6.6-6.3 6.6h-1.4c-2 0-3.6-.9-4.7-2.5L5 14.6a1.6 1.6 0 0 1 2.4-2.1L9 14z"/></svg></div>'+
+    '<div class="tour-tip"><i class="tour-arrow"></i><div class="tour-step"></div><div class="tour-title"></div><div class="tour-text"></div>'+
+      '<div class="tour-btns"><button class="tour-skip"></button><button class="tour-next"></button></div></div>';
+  document.body.appendChild(root); TOUR.root=root;
+  root.addEventListener('click',tourOnClick);
+  ['pointerdown','touchstart','touchmove','wheel'].forEach(function(ev){ root.addEventListener(ev,function(e){ e.stopPropagation(); if(ev==='touchmove'||ev==='wheel'){ if(!e.target.closest('.tour-tip')) e.preventDefault(); } },{passive:false}); });
+  tourShowStep();
+  TOUR.raf=requestAnimationFrame(tourFrame);
+}
+function tourFill(s){
+  return s.replace('{manual}',L.add_manual).replace('{add}',L.btn_add).replace('{addItem}',L.checklist_add_btn);
+}
+function tourShowStep(){
+  var T=tourT(), st=TOUR_STEPS[TOUR.i], txt=T.s[TOUR.i], r=TOUR.root;
+  r.querySelector('.tour-step').textContent=T.of.replace('{i}',TOUR.i+1).replace('{n}',TOUR_STEPS.length);
+  r.querySelector('.tour-title').textContent=txt[0];
+  r.querySelector('.tour-text').textContent=tourFill(txt[1]);
+  r.querySelector('.tour-skip').textContent=T.skip;
+  r.querySelector('.tour-skip').style.display=st.last?'none':'';
+  var nx=r.querySelector('.tour-next');
+  nx.textContent=st.last?T.done:T.next; nx.style.display=st.tap?'none':'';
+  r.classList.toggle('tap',!!st.tap);
+  var tip=r.querySelector('.tour-tip'); tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in');
+  TOUR.miss=0;
+}
+function tourFrame(){
+  if(!TOUR.active) return;
+  var st=TOUR_STEPS[TOUR.i], el=st.find(), r=TOUR.root;
+  var hole=r.querySelector('.tour-hole'), tip=r.querySelector('.tour-tip'), hand=r.querySelector('.tour-hand');
+  var rc=el&&el.getBoundingClientRect();
+  if(!rc||rc.width<2||rc.height<2){
+    // Цель ещё не появилась (шторка открывается) — ждём; если пропала насовсем — тихо заканчиваем.
+    if(!TOUR.miss) TOUR.miss=Date.now(); else if(Date.now()-TOUR.miss>2500){ tourEnd(false); return; }
+    hole.style.opacity='0'; tip.style.visibility='hidden'; hand.style.display='none';
+    TOUR.rect=null; TOUR.raf=requestAnimationFrame(tourFrame); return;
+  }
+  TOUR.miss=0;
+  // Поле внутри шторки могло оказаться ниже края — прокручиваем к нему один раз на шаг.
+  if(TOUR.scrolledFor!==TOUR.i){
+    TOUR.scrolledFor=TOUR.i;
+    var vh0=window.innerHeight;
+    // Только саму шторку (.sheet-body): scrollIntoView сдвигал и #app с overflow:hidden — уезжал весь экран.
+    var sb=el.closest('.sheet-body');
+    if(sb&&(rc.bottom>vh0-200||rc.top<90)){
+      var sr=sb.getBoundingClientRect();
+      var want=sb.scrollTop+(rc.top-sr.top)-Math.max(20,(sr.height-rc.height)/2);
+      try{ sb.scrollTo({top:Math.max(0,want),behavior:'smooth'}); }catch(e){ sb.scrollTop=Math.max(0,want); }
+    }
+  }
+  var pad=st.round?6:8, x=rc.left-pad, y=rc.top-pad, w=rc.width+pad*2, h=rc.height+pad*2;
+  TOUR.rect={x:x,y:y,w:w,h:h};
+  hole.style.opacity='1';
+  hole.style.transform='translate('+x+'px,'+y+'px)'; hole.style.width=w+'px'; hole.style.height=h+'px';
+  hole.style.borderRadius=st.round?'50%':'16px';
+  // Подсказка: под целью, если хватает места, иначе над ней.
+  var vw=window.innerWidth, vh=window.innerHeight, tw=Math.min(340,vw-24);
+  tip.style.width=tw+'px'; tip.style.visibility='visible';
+  var th=tip.offsetHeight, below=(y+h+14+th<vh-12)||(y<th+26);
+  var tx=Math.max(12,Math.min(vw-tw-12,x+w/2-tw/2)), ty=below?y+h+14:y-14-th;
+  tip.style.transform='translate('+tx+'px,'+ty+'px)';
+  tip.classList.toggle('up',!below);
+  var ar=tip.querySelector('.tour-arrow'); ar.style.left=Math.max(18,Math.min(tw-30,x+w/2-tx-6))+'px';
+  if(st.tap){ hand.style.display='block'; hand.style.transform='translate('+(x+w/2-6)+'px,'+(y+h/2-2)+'px)'; }
+  else hand.style.display='none';
+  TOUR.raf=requestAnimationFrame(tourFrame);
+}
+function tourOnClick(e){
+  e.stopPropagation();
+  if(e.target.closest('.tour-skip')){ tourEnd(true); return; }
+  if(e.target.closest('.tour-next')){ tourAdvance(); return; }
+  var st=TOUR_STEPS[TOUR.i], R=TOUR.rect;
+  if(st.tap&&R&&e.clientX>=R.x&&e.clientX<=R.x+R.w&&e.clientY>=R.y&&e.clientY<=R.y+R.h){
+    var t=st.act?st.act():st.find(); if(t) t.click();
+    tourAdvance(); return;
+  }
+  // Нажали мимо — слегка встряхиваем подсказку, чтобы было видно, куда смотреть.
+  var tip=TOUR.root.querySelector('.tour-tip'); tip.classList.remove('shake'); void tip.offsetWidth; tip.classList.add('shake');
+}
+function tourAdvance(){
+  if(TOUR_STEPS[TOUR.i].last){ tourEnd(false); return; }
+  TOUR.i++; tourShowStep();
+}
+function tourEnd(skipped){
+  TOUR.active=false; cancelAnimationFrame(TOUR.raf);
+  try{ localStorage.setItem(TOUR_DONE_KEY,'1'); }catch(e){}
+  if(TOUR.root){ var r=TOUR.root; TOUR.root=null; r.classList.add('out'); setTimeout(function(){ if(r.parentNode) r.parentNode.removeChild(r); },250); }
+  // Пропустили на середине: открытое меню «+» закрываем, а начатую пустую задачу не оставляем.
+  if(skipped){
+    if(state.fabOpen){ state.fabOpen=false; render(); }
+    else if(state.quickAdd&&!state.qaText&&!state.qaDesc&&!(state.qaChecklist||[]).length) closeQuickAdd();
+  }
+}
+(function(){
+  var css=document.createElement('style');
+  css.textContent=
+    '#tour{position:fixed;inset:0;z-index:1000;font-family:inherit;-webkit-tap-highlight-color:transparent;animation:fadein .25s ease both}'+
+    '#tour.out{opacity:0;transition:opacity .22s}'+
+    '#tour .tour-hole{position:fixed;left:0;top:0;pointer-events:none;box-shadow:0 0 0 9999px rgba(8,10,20,.66),0 0 0 3px #e6c56e,0 0 26px 4px rgba(230,197,110,.45);'+
+      'transition:transform .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1),border-radius .35s,opacity .2s}'+
+    '#tour.tap .tour-hole{animation:tourGlow 1.6s ease-in-out infinite}'+
+    '@keyframes tourGlow{0%,100%{box-shadow:0 0 0 9999px rgba(8,10,20,.66),0 0 0 3px #e6c56e,0 0 18px 2px rgba(230,197,110,.35)}50%{box-shadow:0 0 0 9999px rgba(8,10,20,.66),0 0 0 5px #e6c56e,0 0 34px 8px rgba(230,197,110,.6)}}'+
+    '#tour .tour-hand{position:fixed;left:0;top:0;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transition:transform .35s cubic-bezier(.2,.8,.2,1)}'+
+    '#tour .tour-hand svg{display:block;animation:tourTap 1.2s ease-in-out infinite;transform-origin:30% 10%}'+
+    '@keyframes tourTap{0%,100%{transform:translate(4px,8px) scale(1)}45%{transform:translate(0,0) scale(.92)}60%{transform:translate(0,0) scale(.92)}}'+
+    '#tour .tour-tip{position:fixed;left:0;top:0;background:#1f2a44;color:#f5f2ec;border:1px solid rgba(230,197,110,.45);border-radius:18px;padding:14px 16px 12px;'+
+      'box-shadow:0 18px 40px -10px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-sizing:border-box}'+
+    '#tour .tour-tip.in .tour-title,#tour .tour-tip.in .tour-text{animation:fadein .3s ease both}'+
+    '#tour .tour-tip.shake{animation:tourShake .4s}'+
+    '@keyframes tourShake{0%,100%{margin-left:0}20%{margin-left:-8px}40%{margin-left:8px}60%{margin-left:-5px}80%{margin-left:5px}}'+
+    '#tour .tour-arrow{position:absolute;top:-7px;width:12px;height:12px;background:#1f2a44;border-left:1px solid rgba(230,197,110,.45);border-top:1px solid rgba(230,197,110,.45);transform:rotate(45deg)}'+
+    '#tour .tour-tip.up .tour-arrow{top:auto;bottom:-7px;transform:rotate(225deg)}'+
+    '#tour .tour-step{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e6c56e;margin-bottom:4px}'+
+    '#tour .tour-title{font-size:17px;font-weight:800;margin-bottom:4px}'+
+    '#tour .tour-text{font-size:14px;line-height:1.45;color:#d9deea;font-weight:500}'+
+    '#tour .tour-btns{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}'+
+    '#tour .tour-skip{background:none;border:0;color:#aab4c8;font:inherit;font-size:13px;font-weight:700;padding:8px 4px;cursor:pointer}'+
+    '#tour .tour-next{margin-left:auto;background:#e6c56e;color:#1a2236;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:800;padding:9px 18px;cursor:pointer}';
+  document.head.appendChild(css);
+  // После каждой перерисовки проверяем, не пора ли начать обучение (render определён выше как обычная функция).
+  var _renderBase=render;
+  render=function(){ var r=_renderBase.apply(this,arguments); try{ tourMaybeAuto(); }catch(e){} return r; };
+  tourMaybeAuto();
+})();
 </script>
 </body>
 </html>
