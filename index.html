@@ -1151,7 +1151,7 @@ function initGoogleSignIn(){
   });
 }
 window.addEventListener('load', function(){ setTimeout(initGoogleSignIn, 300); });
-var APP_VERSION = '1.185';
+var APP_VERSION = '1.186';
 var VAPID_PUBLIC_KEY = 'BAvR2FKlBVlxqD-nxMCmCHtXEFh_sBjVKdVAkmmW7JEuafxWCM_dsK-00oFuE9Tf5r3wBBr2gEIiYhAmHlANSzg';
 
 /* ── Helpers ── */
@@ -7102,18 +7102,27 @@ var TOUR_STEPS=[
 var TOUR={active:false,i:0,root:null,raf:0,miss:0,scrolledFor:-1,rect:null,autoTimer:0};
 function tourDone(){ try{ return localStorage.getItem(TOUR_DONE_KEY)==='1'; }catch(e){ return true; } }
 function tourCalm(){ return !state.ask&&!state.paywall&&!state.settings&&!state.quickAdd&&!state.edit&&!state.fabOpen&&!state.selectMode; }
-// Учёт активности (08.12.2026): раз в сутки с устройства сообщаем серверу «открыто сегодня» и платформу —
-// для админки (активные за день/неделю/месяц, удержание новых). has — есть ли уже задачи: так сервер
-// отличает давних пользователей от новых. Сутки — по UTC, как на сервере.
-var ACT_PING_KEY='vtodo-ping-day', _actBusy=false;
+// Обезличенная статистика (08.12.2026): раз в сутки с устройства сообщаем серверу только
+// платформу и отметки «первый раз на этой неделе/в этом месяце», «вернулся впервые».
+// Свой первый день устройство помнит само (vtodo-act-first; 'old' — пользовался и до учёта),
+// идентификатор аккаунта сервер для статистики не сохраняет. Сутки — по UTC, как на сервере.
+var ACT_PING_KEY='vtodo-ping-day', ACT_FIRST_KEY='vtodo-act-first', ACT_WEEK_KEY='vtodo-act-week', ACT_MONTH_KEY='vtodo-act-month', ACT_BACK_KEY='vtodo-act-back', _actBusy=false;
+function actWeekStart(day){ var t=new Date(day+'T00:00:00Z'); return new Date(t.getTime()-((t.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10); }
 function activityPing(){
   if(_actBusy||!isGoogleSignedIn()) return;
-  var day=new Date().toISOString().slice(0,10);
-  try{ if(localStorage.getItem(ACT_PING_KEY)===day) return; }catch(e){ return; }
+  var day=new Date().toISOString().slice(0,10), ls=localStorage;
+  try{ if(ls.getItem(ACT_PING_KEY)===day) return; }catch(e){ return; }
+  var first=ls.getItem(ACT_FIRST_KEY), isFirst=!first;
+  if(isFirst) first=(allTasks().length||firstTaskSeen())?'old':day;
+  var week=actWeekStart(day), month=day.slice(0,7);
+  var back=first!=='old'&&first<day&&ls.getItem(ACT_BACK_KEY)!=='1';
   var plat=isIosApp()?'ios':(isAndroidApp()||String(document.referrer).indexOf('android-app://')===0)?'android':'web';
   _actBusy=true;
-  fetch(WORKER_URL+'/ping',{method:'POST',headers:groupAuthHeaders(),body:JSON.stringify({plat:plat,has:allTasks().length>0})})
-    .then(function(r){ _actBusy=false; if(r.ok){ try{ localStorage.setItem(ACT_PING_KEY,day); }catch(e){} } })
+  fetch(WORKER_URL+'/ping',{method:'POST',headers:groupAuthHeaders(),body:JSON.stringify({plat:plat,first:first==='old'?'':first,isFirst:isFirst,
+    week:ls.getItem(ACT_WEEK_KEY)!==week,month:ls.getItem(ACT_MONTH_KEY)!==month,backFirst:back})})
+    .then(function(r){ _actBusy=false; if(!r.ok) return; try{
+      ls.setItem(ACT_PING_KEY,day); ls.setItem(ACT_FIRST_KEY,first); ls.setItem(ACT_WEEK_KEY,week); ls.setItem(ACT_MONTH_KEY,month); if(back) ls.setItem(ACT_BACK_KEY,'1');
+    }catch(e){} })
     .catch(function(){ _actBusy=false; });
 }
 function tourMaybeAuto(){
