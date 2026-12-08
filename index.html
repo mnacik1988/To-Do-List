@@ -1151,7 +1151,7 @@ function initGoogleSignIn(){
   });
 }
 window.addEventListener('load', function(){ setTimeout(initGoogleSignIn, 300); });
-var APP_VERSION = '1.184';
+var APP_VERSION = '1.185';
 var VAPID_PUBLIC_KEY = 'BAvR2FKlBVlxqD-nxMCmCHtXEFh_sBjVKdVAkmmW7JEuafxWCM_dsK-00oFuE9Tf5r3wBBr2gEIiYhAmHlANSzg';
 
 /* ── Helpers ── */
@@ -7102,6 +7102,20 @@ var TOUR_STEPS=[
 var TOUR={active:false,i:0,root:null,raf:0,miss:0,scrolledFor:-1,rect:null,autoTimer:0};
 function tourDone(){ try{ return localStorage.getItem(TOUR_DONE_KEY)==='1'; }catch(e){ return true; } }
 function tourCalm(){ return !state.ask&&!state.paywall&&!state.settings&&!state.quickAdd&&!state.edit&&!state.fabOpen&&!state.selectMode; }
+// Учёт активности (08.12.2026): раз в сутки с устройства сообщаем серверу «открыто сегодня» и платформу —
+// для админки (активные за день/неделю/месяц, удержание новых). has — есть ли уже задачи: так сервер
+// отличает давних пользователей от новых. Сутки — по UTC, как на сервере.
+var ACT_PING_KEY='vtodo-ping-day', _actBusy=false;
+function activityPing(){
+  if(_actBusy||!isGoogleSignedIn()) return;
+  var day=new Date().toISOString().slice(0,10);
+  try{ if(localStorage.getItem(ACT_PING_KEY)===day) return; }catch(e){ return; }
+  var plat=isIosApp()?'ios':(isAndroidApp()||String(document.referrer).indexOf('android-app://')===0)?'android':'web';
+  _actBusy=true;
+  fetch(WORKER_URL+'/ping',{method:'POST',headers:groupAuthHeaders(),body:JSON.stringify({plat:plat,has:allTasks().length>0})})
+    .then(function(r){ _actBusy=false; if(r.ok){ try{ localStorage.setItem(ACT_PING_KEY,day); }catch(e){} } })
+    .catch(function(){ _actBusy=false; });
+}
 function tourMaybeAuto(){
   if(TOUR.active||TOUR.autoTimer||tourDone()) return;
   if(!hasEverSignedIn()||storeGateActive()||state.view!=='list'||!tourCalm()) return;
@@ -7239,7 +7253,7 @@ function tourEnd(skipped){
   document.head.appendChild(css);
   // После каждой перерисовки проверяем, не пора ли начать обучение (render определён выше как обычная функция).
   var _renderBase=render;
-  render=function(){ var r=_renderBase.apply(this,arguments); try{ tourMaybeAuto(); }catch(e){} return r; };
+  render=function(){ var r=_renderBase.apply(this,arguments); try{ tourMaybeAuto(); }catch(e){} try{ activityPing(); }catch(e){} return r; };
   tourMaybeAuto();
 })();
 </script>
