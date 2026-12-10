@@ -1151,7 +1151,7 @@ function initGoogleSignIn(){
   });
 }
 window.addEventListener('load', function(){ setTimeout(initGoogleSignIn, 300); });
-var APP_VERSION = '1.186';
+var APP_VERSION = '1.187';
 var VAPID_PUBLIC_KEY = 'BAvR2FKlBVlxqD-nxMCmCHtXEFh_sBjVKdVAkmmW7JEuafxWCM_dsK-00oFuE9Tf5r3wBBr2gEIiYhAmHlANSzg';
 
 /* ── Helpers ── */
@@ -1412,7 +1412,7 @@ var state={
   gCreateOpen:false, gCreateName:'',
   gInviteId:'', gInviteRole:'editor', gInviteErr:'',
   myNick:getMyNick(), nickSaving:false, nickSaved:false,
-  gAddText:'', gAddPri:'mid',
+  gAddText:'', gAddPri:'mid', gRec:false, gProc:false,
   gEdit:null, gEditNewItem:'',
   gSettings:false,   // шторка управления группой (см. renderGroupSettingsSheet)
   // Своя шторка вместо системных confirm()/prompt() — см. renderAsk().
@@ -3019,9 +3019,11 @@ function renderGroupTasksScreen(){
         :'')+
       (canAdd
         ?'<div style="display:flex;gap:8px;padding:0 4px 10px">'+
-            '<input id="g-add-input" class="day-add-input" style="flex:1;box-sizing:border-box" placeholder="'+escA(L.groups_add_task_ph)+'" maxlength="120" value="'+escA(state.gAddText)+'">'+
+            '<input id="g-add-input" class="day-add-input" style="flex:1;min-width:0;box-sizing:border-box" placeholder="'+escA(L.groups_add_task_ph)+'" maxlength="120" value="'+escA(state.gAddText)+'">'+
+            groupMicHtml()+
             groupAddBtnHtml()+
-          '</div>'
+          '</div>'+
+          groupVoiceLine()
         :'')+
       (!state.groupTasksLoaded
         ?'<div style="padding:28px 0;text-align:center;color:var(--muted);font-size:13.5px">'+IC.spin(18)+'</div>'
@@ -3272,6 +3274,8 @@ function syncNeedsButtons(){
 }
 document.addEventListener('input', function(e){ if(e.target&&e.target.id&&document.querySelector('[data-needs="'+e.target.id+'"]')) syncNeedsButtons(); }, true);
 function render(){
+  // Ушли из группы, пока шла запись, — выключаем микрофон (сказанное всё равно уйдёт в ту группу).
+  if(state.gRec&&(state.view!=='groups'||!state.groupOpen)) groupMicStop();
   var savedScroll=0;
   var sheetEl=document.querySelector('.sheet-body');
   if(sheetEl) savedScroll=sheetEl.scrollTop;
@@ -4157,10 +4161,14 @@ function onFabMic(){
 // задачей: только тогда есть смысл и в чек-листе, и в сохранении оригинала.
 var VOICE_LONG_CHARS=60;
 function addTaskLocallyFromVoice(transcript, dayDate, undated){
+  if(dayDate) state.dsShowAdd=false;
+  addTasksBatch([localVoiceTask(transcript, dayDate, undated)], undated);
+}
+// Разбор речи БЕЗ ИИ в одну задачу (объект, ничего не добавляет). Общий для личных задач и групп.
+function localVoiceTask(transcript, dayDate, undated){
   var localDate=dayDate||localParseDate(transcript, undated?'':undefined);
   var localText=localCleanText(transcript)||transcript;
   var localTime=localParseTime(transcript);
-  if(dayDate) state.dsShowAdd=false;
   // Длинное сообщение (пример Александра: жена прислала список покупок
   // сплошным текстом) раньше целиком уезжало в НАЗВАНИЕ задачи и обрезалось
   // на 120 символах — остальное пропадало. Теперь пробуем разложить его на
@@ -4200,7 +4208,7 @@ function addTaskLocallyFromVoice(transcript, dayDate, undated){
   }
   // Название: дело из начала фразы («Сходить в магазин»), иначе короткое родовое, иначе как раньше.
   var title=items.length?(tripTitle||L.voice_list_title):localText;
-  addTasksBatch([{text:title,priority:'mid',date:localDate,reminderTime:localTime,checklist:items,desc:desc}], undated);
+  return {text:title,priority:'mid',date:localDate,reminderTime:localTime,checklist:items,desc:desc};
 }
 function processTranscript(transcript){
   var dayDate=state.daySheet?state.daySheet.date:null;
@@ -5354,11 +5362,26 @@ function groupAddBtnHtml(){
 function groupAddTask(){
   var g=state.groupOpen; if(!g||(g.role!=='admin'&&g.role!=='editor')) return;
   var text=clampLen((state.gAddText||'').trim(),LEN_TITLE); if(!text) return;
-  var syncId=getDeviceId()+'-g'+Date.now().toString(36);
-  var now=Date.now();
-  var newTask={syncId:syncId,text:text,desc:'',priority:state.gAddPri,done:false,date:'',checklist:[],deviceId:getDeviceId(),updatedAt:now,createdBy:getUserKey(),updatedBy:getUserKey()};
-  state.groupTasks=[newTask].concat(state.groupTasks);
   state.gAddText='';
+  groupPostNewTasks(g,[{text:text,priority:state.gAddPri}]);
+}
+// Создаёт задачи в группе (ручной «+» и голос). t: {text, desc, priority, date, checklist[строки или объекты]}.
+// Группу передаём явно: голосовой разбор идёт секунды, человек мог уже выйти из группы — задачи всё равно
+// уходят туда, где их надиктовали, а на экране появляются, только если эта группа открыта.
+function groupPostNewTasks(g, list){
+  var now=Date.now(), added=[];
+  list.forEach(function(t,i){
+    var text=clampLen(String(t.text==null?'':t.text).trim(),LEN_TITLE); if(!text) return;
+    var cl=Array.isArray(t.checklist)?t.checklist.map(function(s){
+      return (s&&typeof s==='object')?String(s.text==null?'':s.text):String(s==null?'':s);
+    }).filter(function(s){ return s.trim(); }).map(function(s){ return checklistItem(s.trim()); }):[];
+    var pri=(t.priority==='high'||t.priority==='low')?t.priority:'mid';
+    var date=/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||''))?String(t.date):'';
+    added.push({syncId:getDeviceId()+'-g'+(now+i).toString(36),text:text,desc:clampLen(t.desc||'',LEN_DESC),priority:pri,done:false,date:date,checklist:cl,
+      deviceId:getDeviceId(),updatedAt:now,createdBy:getUserKey(),updatedBy:getUserKey()});
+  });
+  if(!added.length) return 0;
+  if(state.groupOpen&&state.groupOpen.groupId===g.groupId) state.groupTasks=added.concat(state.groupTasks);
   gAddedUntil=Date.now()+G_ADD_TICK_MS;
   render();
   // Вернуть «+» точечно, без полной перерисовки — иначе сбился бы ввод, если человек уже печатает следующую задачу.
@@ -5368,11 +5391,125 @@ function groupAddTask(){
     var b=document.querySelector('[data-role="group-add-task"]'); if(!b) return;
     b.outerHTML=groupAddBtnHtml(); syncNeedsButtons();
   },G_ADD_TICK_MS+30);
-  groupWriteStart();
-  fetch(WORKER_URL+'/group/task',{method:'POST',headers:groupAuthHeaders(),body:JSON.stringify({
-    groupId:g.groupId, syncId:syncId, deviceId:getDeviceId(), updatedAt:now,
-    text:text, desc:'', priority:state.gAddPri, done:false, date:'', checklist:[]
-  })}).then(function(r){ groupWriteEnd(); markGroupSeen(g.groupId); if(!r||!r.ok) pullGroupTasks(); }).catch(function(){ groupWriteEnd(); pullGroupTasks(); });
+  added.forEach(function(t){
+    groupWriteStart();
+    fetch(WORKER_URL+'/group/task',{method:'POST',headers:groupAuthHeaders(),body:JSON.stringify({
+      groupId:g.groupId, syncId:t.syncId, deviceId:getDeviceId(), updatedAt:now,
+      text:t.text, desc:t.desc, priority:t.priority, done:false, date:t.date, checklist:t.checklist
+    })}).then(function(r){ groupWriteEnd(); markGroupSeen(g.groupId); if(!r||!r.ok) pullGroupTasks(); }).catch(function(){ groupWriteEnd(); pullGroupTasks(); });
+  });
+  return added.length;
+}
+
+/* ── Голосовой ввод в группе (10.12.2026): тот же разбор, что у главного микрофона, но только
+   добавление — задачи сразу уходят в открытую группу. Кнопка есть у тех, кто может добавлять. ── */
+var gRecObj=null, gTranscript='';
+function groupMicHtml(){
+  return '<div style="position:relative;width:44px;height:44px;flex:none">'+
+    (state.gRec?'<span style="position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:pulse 1.8s ease-out infinite;pointer-events:none"></span>':'')+
+    '<button class="day-add-mic" style="width:44px;height:44px" data-role="g-mic" aria-label="'+escA(L.add_voice)+'">'+
+      (state.gRec?'<span class="ai-mic-stop"></span>':state.gProc?IC.spin(16):IC.mic(18,18))+'</button>'+
+  '</div>';
+}
+function groupVoiceLine(){
+  if(!state.gRec&&!state.gProc) return '';
+  var t=state.gRec?(gTranscript||L.ai_listen):L.ai_proc;
+  return '<div class="g-voice-line" style="padding:0 8px 10px;font-size:13px;font-weight:600;color:var(--muted)">'+esc(t)+'</div>';
+}
+function groupMicStop(){
+  if(!state.gRec) return;
+  state.gRec=false;
+  if(gRecObj){ try{ gRecObj.stop(); }catch(e){} }
+}
+function onGroupMic(){
+  if(state.gProc) return;
+  if(state.gRec){ groupMicStop(); if(!gRecObj) render(); return; }
+  var g=state.groupOpen; if(!g||(g.role!=='admin'&&g.role!=='editor')) return;
+  if(!SpeechRec){ showToast(L.voice_unavailable, 5000); return; }
+  if(micGate(onGroupMic,false)) return;
+  gTranscript='';
+  var finalAcc='', lastFinalSeg='';
+  var rec=new SpeechRec();
+  rec.lang=LANG_BCP[voiceLangCode()]||'ru-RU'; rec.continuous=true; rec.interimResults=true;
+  // Склейка финалов — как в onFabMic (Android шлёт растущую фразу целиком, см. комментарий там).
+  rec.onresult=function(e){
+    var interim='';
+    for(var i=e.resultIndex;i<e.results.length;i++){
+      var t=e.results[i][0].transcript;
+      if(e.results[i].isFinal){
+        var norm=t.trim();
+        if(norm){
+          var accLow=finalAcc.trim().toLowerCase(), normLow=norm.toLowerCase();
+          if(normLow!==lastFinalSeg){
+            if(!accLow || normLow.indexOf(accLow)===0) finalAcc=norm;
+            else finalAcc=(finalAcc.trim()+' '+norm).trim();
+            lastFinalSeg=normLow;
+          }
+        }
+      } else interim=t;
+    }
+    gTranscript=(finalAcc||interim).trim();
+    var el=document.querySelector('.g-voice-line'); if(el) el.textContent=gTranscript||L.ai_listen;
+  };
+  rec.onerror=function(e){
+    if(e.error==='no-speech'||e.error==='aborted') return;
+    var denied=(e.error==='not-allowed'||e.error==='service-not-allowed');
+    if(denied) state.micDenied=true;
+    state.gRec=false;
+    if(denied) showToast(L.mic_off_toast, 6000);
+    else if(voiceNetFail(e.error)) showToast(L.voice_offline, 7000);
+  };
+  // gTranscript чистим ДО разбора: на части Android onend приходит дважды (см. onFabMic) — без этого задачи задвоились бы.
+  function finish(){
+    gRecObj=null;
+    var said=gTranscript; gTranscript='';
+    if(said){ state.gProc=true; render(); processGroupTranscript(said, g); } else render();
+  }
+  rec.onend=function(){
+    if(state.gRec){ try{ rec.start(); }catch(e){ state.gRec=false; finish(); } }
+    else finish();
+  };
+  state.micDenied=false; state.gRec=true;
+  rec.start(); gRecObj=rec;
+  render();
+}
+function processGroupTranscript(transcript, g){
+  var today=todayStr();
+  function addLocal(){ groupPostNewTasks(g,[localVoiceTask(transcript, null, true)]); }
+  if(!state.aiParseOn){ state.gProc=false; addLocal(); render(); return; }
+  var prompt=
+    'Today is '+today+'. Voice message: "'+transcript+'".\n'+
+    'The user is adding tasks to a SHARED group list (family, friends, team). Everything in the message is NEW tasks to add — never edits of existing tasks and never questions.\n'+
+    'IMPORTANT: write tasks in the same language as the voice message.\n\n'+
+    'Different errands (different actions, e.g. "забрать посылку и оплатить интернет") become separate tasks.\n'+
+    'If the user names a place (store, market, pharmacy) and lists things to buy there, create ONE task named after the trip (e.g. "Сходить в магазин") with every item as a separate string in "checklist" — never one task per item.\n'+
+    'A bare list of things to buy without a place ("купить молоко, хлеб, помидоры") is ONE task with a short generic name (e.g. "Покупки" / "Groceries") and the items in "checklist".\n'+
+    'If there are SEVERAL groups of things to buy, each tied to a different place or occasion, make a SEPARATE task per group.\n'+
+    'Shopping items are ONLY the thing itself — drop the buy verb: "Купить сыр, хлеб" -> ["сыр","хлеб"]. Fix speech-recognition commas that cut a real product name in half ("Сыр белый, хлеб" -> ["сыр","белый хлеб"]).\n'+
+    'Greetings, names of who is addressed and polite filler are never tasks or items. If the speaker corrects themselves, keep only the final version.\n'+
+    'Task names: short, 2 to 7 words, no dates, no filler. If a clock time is named, keep it at the end of the task name (e.g. "Позвонить сантехнику в 10:00").\n'+
+    '"date": "YYYY-MM-DD" only when the message names a day or date ("завтра", "в пятницу", "5 декабря"); otherwise "" (empty). Do NOT default to today.\n'+
+    '"priority": "high" only if the user says it is urgent or important, "low" if it can wait, otherwise "mid".\n\n'+
+    'Return ONLY JSON, no extra text: {"tasks":[{"text":"...","priority":"high|mid|low","date":"YYYY-MM-DD or empty","checklist":["item1","item2"] or empty}]}';
+  callAi(prompt,function(err,data){
+    state.gProc=false;
+    if(err&&(err.limit||err.needAuth)){
+      addLocal();
+      if(err.limit&&maybeShowPaywallOnLimit()) return;
+      showToast(err.needAuth?L.ai_need_auth:aiLimitMsg(), 7000);
+      render(); return;
+    }
+    var tasks=(data&&Array.isArray(data.tasks))?data.tasks.filter(function(t){ return t&&String(t.text==null?'':t.text).trim(); }):[];
+    if(err||!tasks.length){
+      addLocal();
+      showToast((err&&err.aiDown)?L.ai_down:L.ai_offline, 7000);
+      render(); return;
+    }
+    // Длинную диктовку, ставшую ОДНОЙ задачей, кладём целиком в описание (как в личных задачах).
+    if(transcript.length>VOICE_LONG_CHARS&&tasks.length===1&&!tasks[0].desc) tasks[0].desc=transcript;
+    groupPostNewTasks(g,tasks);
+    render();
+  });
 }
 
 function groupToggleDone(syncId){
@@ -6326,6 +6463,7 @@ appEl.addEventListener('click',function(e){
       break;
     case 'group-create-save':   createGroup(); break;
     case 'group-add-task':      groupAddTask(); break;
+    case 'g-mic':               onGroupMic(); break;
     case 'group-toggle-done':   groupToggleDone(gSync); break;
     case 'group-swipe-delete':  openSwipeEl=null; groupDeleteTask(gSync); break;
     case 'g-edit-delete':
