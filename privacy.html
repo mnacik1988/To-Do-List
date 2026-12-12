@@ -55,11 +55,13 @@
   html[data-show="fr"] span[data-lang="fr"]{ display:inline; }
   html[data-show="pl"] div[data-lang="pl"]{ display:block; }
   html[data-show="pl"] span[data-lang="pl"]{ display:inline; }
+  html[data-show="es"] div[data-lang="es"]{ display:block; }
+  html[data-show="es"] span[data-lang="es"]{ display:inline; }
 </style>
 </head>
-<body data-title-ru="Политика конфиденциальности — Mynado" data-title-uk="Політика конфіденційності — Mynado" data-title-en="Privacy Policy — Mynado" data-title-de="Datenschutzerklärung — Mynado" data-title-fr="Politique de confidentialité — Mynado" data-title-pl="Polityka prywatności — Mynado">
+<body data-title-ru="Политика конфиденциальности — Mynado" data-title-uk="Політика конфіденційності — Mynado" data-title-en="Privacy Policy — Mynado" data-title-de="Datenschutzerklärung — Mynado" data-title-fr="Politique de confidentialité — Mynado" data-title-pl="Polityka prywatności — Mynado" data-title-es="Política de privacidad — Mynado">
 <script>(function(){
-  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1};
+  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1,es:1};
   var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';
   var n=String(navigator.language||'').slice(0,2).toLowerCase();
   var l=ok[q]?q:(ok[n]?n:'en');
@@ -72,8 +74,8 @@ document.addEventListener('DOMContentLoaded',function(){ mynLang(document.docume
 function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.close(); }catch(e){} setTimeout(function(){ location.href='./'; },300); }</script>
 <div class="wrap">
 <div class="top">
-<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span></button>
-<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button></div>
+<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span><span data-lang="es">← Atrás</span></button>
+<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button><button type="button" data-l="es" onclick="mynLang('es')">ES</button></div>
 </div>
 
 <div data-lang="ru">
@@ -618,6 +620,97 @@ function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.
 <p>Questions sur la confidentialité et la suppression des données : <a href="mailto:support@mynado.app">support@mynado.app</a></p>
 </div>
 
+
+<div data-lang="es">
+<h1>Política de privacidad</h1>
+<div class="upd">App Mynado · actualizada el 8 de diciembre de 2026</div>
+
+<p>Mynado (la «App») es una lista de tareas con entrada de voz, asistente de IA, recordatorios, calendario y grupos compartidos. Solo recopilamos los datos necesarios para estas funciones y no ganamos dinero con ellos: la App no tiene anuncios ni rastreadores, y nunca vendemos datos.</p>
+
+<p>El asistente de IA, la sincronización entre dispositivos, las notificaciones push y los grupos requieren iniciar sesión con Google o Apple, sin contraseña y sin una cuenta aparte en nuestros servidores. Las reglas de uso y la suscripción se describen en las <a href="./terms.html?lang=es">Condiciones de uso</a>.</p>
+
+<h2>Qué datos se tratan</h2>
+<ul>
+<li><b>Tus tareas</b> (título, descripción, fecha, prioridad, lista) se guardan en tu dispositivo. Si has iniciado sesión con Google o Apple, también se guardan en nuestro servidor para que las mismas tareas aparezcan en todos tus dispositivos. Están vinculadas a un identificador de cuenta (seudónimo: no contiene correo ni nombre, pero une los registros de una misma persona).</li>
+<li><b>Inicio de sesión con Google.</b> Google entrega a la App una confirmación de inicio de sesión (token) que contiene tu correo y el identificador de tu cuenta. El token se envía a nuestro servidor para verificar el inicio de sesión, pero el servidor solo usa el identificador de cuenta: <b>tu correo no se guarda en el servidor</b>, solo en tu dispositivo (para mostrar «Sesión iniciada como…»). No pedimos ni guardamos tu nombre ni tu foto de perfil.</li>
+<li><b>Iniciar sesión con Apple</b> (app de iPhone) funciona igual: el servidor verifica el inicio de sesión y guarda solo el identificador de la cuenta de Apple. Si elegiste «Ocultar mi correo», Apple entrega a la App una dirección de reenvío en lugar de la real. Cuando eliminas tu cuenta en la App, también revocamos Iniciar sesión con Apple.</li>
+<li><b>Tu nombre (apodo)</b>: un campo opcional en los ajustes. Si lo rellenas, se guarda en el servidor y <b>lo ven todos los miembros de tus grupos</b>. Puedes dejarlo vacío o borrarlo en cualquier momento; entonces los miembros solo ven tu identificador anónimo.</li>
+<li><b>Recordatorios</b>: el texto, la fecha y la hora se envían al servidor para que la notificación push llegue a tiempo. Se eliminan después de activarse.</li>
+<li><b>Suscripción push</b>: una dirección técnica de entrega de notificaciones, distinta para cada uno de tus dispositivos.</li>
+<li><b>Idioma de la interfaz</b>: para que las notificaciones lleguen en un idioma que entiendas.</li>
+<li><b>Texto de la tarea al usar la IA.</b> Cuando usas el asistente de IA por voz o por texto, el texto de tu tarea u orden se envía a Anthropic (Claude) para procesarlo y devolver el resultado.</li>
+<li><b>Entrada de voz.</b> El reconocimiento de voz lo hace tu navegador o tu sistema operativo. El audio lo procesa el proveedor del sistema (Apple o Google); la App no graba ni guarda sonido.</li>
+<li><b>Contador de solicitudes de IA y estado de la suscripción</b>: cuántas solicitudes hiciste hoy y si PRO está activo. Es necesario para aplicar el límite diario.</li>
+<li><b>Estadísticas de uso anónimas.</b> Una vez al día, la App informa a nuestro servidor del tipo de dispositivo (iPhone, Android o web) y de si el dispositivo es nuevo. El servidor solo guarda totales agregados, por ejemplo: «hoy abrieron la App 12 dispositivos; de los nuevos, 3 volvieron al día siguiente». Tu identificador, tus tareas y tus acciones en la App no forman parte de estas estadísticas, y no permiten saber quién usó la App ni cuándo. Los totales se conservan hasta 120 días.</li>
+</ul>
+
+<h2>Grupos: qué ven otras personas</h2>
+<div class="card">
+<p>Tenlo en cuenta antes de crear un grupo o aceptar una invitación.</p>
+<ul>
+<li>Todos los miembros del grupo ven el <b>título, la descripción, la fecha, la prioridad y la lista</b> de cada tarea compartida, así como quién la creó y quién la editó por última vez.</li>
+<li>Los miembros ven <b>tu apodo</b> si lo pusiste; si no, tu identificador anónimo.</li>
+<li>El administrador del grupo ve la lista de miembros y sus roles, y puede cambiar roles y quitar miembros.</li>
+<li>Si te mencionan en una tarea, recibes una notificación; quien te mencionó puede ver que fuiste mencionado.</li>
+<li><b>Las tareas personales nunca pasan a un grupo.</b> Solo se comparten las tareas que creas dentro de un grupo.</li>
+</ul>
+<p>Las invitaciones funcionan con un identificador anónimo («Mi ID» en los ajustes). Nadie puede encontrarte ni añadirte a un grupo por correo o número de teléfono.</p>
+</div>
+
+<h2>Lo que NO hacemos</h2>
+<ul>
+<li>No pedimos contraseña ni creamos una cuenta aparte en nuestros servidores.</li>
+<li>No guardamos tu correo, nombre ni foto de perfil en el servidor (el servidor ve el correo solo dentro del token de inicio de sesión en el momento de la verificación).</li>
+<li>No recopilamos tu número de teléfono, ubicación, contactos ni la lista de apps instaladas.</li>
+<li>No mostramos anuncios ni usamos rastreadores publicitarios.</li>
+<li>No vendemos ni compartimos tus datos con terceros con fines de marketing.</li>
+<li>No hacemos analítica de comportamiento ni perfiles de usuarios: solo contamos totales agregados anónimos (ver arriba).</li>
+<li>No miramos tus tareas, salvo cuando contactas con soporte por un problema y resolverlo requiere revisar tu registro (por ejemplo, recuperar una tarea perdida o eliminada).</li>
+</ul>
+
+<h2>Servicios de terceros</h2>
+<p>La App se apoya en:</p>
+<ul>
+<li><b>Google Sign-In</b>: inicio de sesión en la cuenta. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad de Google</a>.</li>
+<li><b>Anthropic (Claude)</b>: procesamiento del texto de las tareas para las funciones de IA. <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Política de privacidad de Anthropic</a>.</li>
+<li><b>Cloudflare</b>: nuestro servidor y el alojamiento de la App en mynado.app: guardar tareas, entregar notificaciones, llamar a la IA. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Política de privacidad de Cloudflare</a>.</li>
+<li><b>GitHub Pages</b>: la dirección anterior de la App; ahora solo redirige a mynado.app. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Declaración de privacidad de GitHub</a>.</li>
+<li><b>Iniciar sesión con Apple, App Store y Apple Push Notification service</b>: inicio de sesión, pagos de PRO y notificaciones en la app de iPhone. Los datos de pago los gestiona Apple; nosotros solo sabemos si hay una suscripción activa. <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Política de privacidad de Apple</a>.</li>
+<li><b>Google Play Billing</b>: compra y renovación de PRO en la app de Android. Los datos de pago los gestiona Google; no los recibimos ni los guardamos, solo sabemos si hay una suscripción activa. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad de Google</a>.</li>
+<li><b>Apple / Google</b>: reconocimiento de voz y entrega de notificaciones push a nivel del dispositivo y del navegador.</li>
+</ul>
+<p>Las fuentes, los iconos y los estilos se sirven desde nuestra propia dirección: la App no contacta con servicios de fuentes de terceros.</p>
+
+<h2>Suscripción Mynado PRO</h2>
+<p>PRO aumenta el límite diario de solicitudes de IA (las cifras exactas están en las Condiciones de uso). Se compra a través de Google Play o App Store y <b>se renueva automáticamente</b> cada mes hasta que la canceles. Puedes cancelarla en cualquier momento en <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener">Google Play → Suscripciones</a> o en el iPhone en «Ajustes → [tu nombre] → Suscripciones»; la cancelación surte efecto al final del periodo pagado. Solo guardamos una marca de que la suscripción está activa. Más detalles en las <a href="./terms.html?lang=es">Condiciones de uso</a>.</p>
+
+<h2>Cuánto tiempo se conservan los datos</h2>
+<ul>
+<li>Tareas y ajustes: en tu dispositivo hasta que los elimines.</li>
+<li>En el servidor (para usuarios con sesión iniciada con Google o Apple): tareas, apodo, idioma, suscripciones push, recordatorios activos, tu pertenencia a grupos y las tareas compartidas de esos grupos.</li>
+<li>Una tarea eliminada se conserva como marca de «eliminada» hasta 90 días para que la eliminación llegue a tus otros dispositivos aunque estuvieran apagados. Después, el registro se borra.</li>
+<li>Un recordatorio se elimina después de activarse.</li>
+</ul>
+
+<h2>Cómo eliminar tus datos</h2>
+<p>El botón <b>«Eliminar la cuenta y todos los datos»</b> de los ajustes elimina las tareas y los ajustes del dispositivo y, si has iniciado sesión con Google o Apple, tus datos del servidor: tareas, recordatorios, suscripciones push, apodo, idioma y ajustes de notificaciones. Sales de los grupos de los que eres miembro; un grupo en el que eres el único miembro se elimina junto con sus tareas.</p>
+<p>Si eres <b>el único administrador de un grupo con otras personas</b>, la App primero te pide que pases el rol a otro miembro y no elimina nada. Es intencionado: de lo contrario, el grupo se quedaría sin administrador, y eliminar el grupo borraría las tareas de los demás miembros.</p>
+<p>Las tareas compartidas que creaste en un grupo se quedan en el grupo: pertenecen a todos sus miembros. Si quieres eliminarlas también, hazlo dentro del grupo antes de eliminar tu cuenta.</p>
+<p>La suscripción PRO no se cancela al eliminar la cuenta: cancélala por separado en Google Play o App Store.</p>
+<p>Página paso a paso: <a href="./delete-data.html?lang=es">eliminación de datos</a>.</p>
+
+<h2>Soporte</h2>
+<p>Si nos contactas por un problema, por ejemplo, una tarea desaparecida o una eliminada que hay que recuperar, podemos abrir tu registro en el servidor para investigarlo. Nunca lo hacemos sin tu solicitud. Precisamente por eso las tareas eliminadas se conservan 90 días.</p>
+
+<h2>Menores</h2>
+<p>La App no está destinada a menores de 13 años y no recopila a sabiendas datos de menores.</p>
+
+<h2>Cambios</h2>
+<p>Podemos actualizar esta política. La versión vigente siempre está disponible en esta dirección con su fecha de actualización.</p>
+
+<h2>Contacto</h2>
+<p>Preguntas sobre privacidad y eliminación de datos: <a href="mailto:support@mynado.app">support@mynado.app</a></p>
+</div>
 </div>
 </body>
 </html>

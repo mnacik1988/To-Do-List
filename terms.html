@@ -55,11 +55,13 @@
   html[data-show="fr"] span[data-lang="fr"]{ display:inline; }
   html[data-show="pl"] div[data-lang="pl"]{ display:block; }
   html[data-show="pl"] span[data-lang="pl"]{ display:inline; }
+  html[data-show="es"] div[data-lang="es"]{ display:block; }
+  html[data-show="es"] span[data-lang="es"]{ display:inline; }
 </style>
 </head>
-<body data-title-ru="Условия использования — Mynado" data-title-uk="Умови використання — Mynado" data-title-en="Terms of Use — Mynado" data-title-de="Nutzungsbedingungen — Mynado" data-title-fr="Conditions d’utilisation — Mynado" data-title-pl="Warunki korzystania — Mynado">
+<body data-title-ru="Условия использования — Mynado" data-title-uk="Умови використання — Mynado" data-title-en="Terms of Use — Mynado" data-title-de="Nutzungsbedingungen — Mynado" data-title-fr="Conditions d’utilisation — Mynado" data-title-pl="Warunki korzystania — Mynado" data-title-es="Condiciones de uso — Mynado">
 <script>(function(){
-  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1};
+  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1,es:1};
   var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';
   var n=String(navigator.language||'').slice(0,2).toLowerCase();
   var l=ok[q]?q:(ok[n]?n:'en');
@@ -72,8 +74,8 @@ document.addEventListener('DOMContentLoaded',function(){ mynLang(document.docume
 function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.close(); }catch(e){} setTimeout(function(){ location.href='./'; },300); }</script>
 <div class="wrap">
 <div class="top">
-<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span></button>
-<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button></div>
+<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span><span data-lang="es">← Atrás</span></button>
+<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button><button type="button" data-l="es" onclick="mynLang('es')">ES</button></div>
 </div>
 
 <div data-lang="ru">
@@ -424,6 +426,64 @@ function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.
 <p>Questions, problèmes d’abonnement, suggestions : <a href="mailto:support@mynado.app">support@mynado.app</a></p>
 </div>
 
+
+<div data-lang="es">
+<h1>Condiciones de uso</h1>
+<div class="upd">App Mynado · en vigor desde el 30 de octubre de 2026</div>
+
+<p>Mynado (la «App») es una lista de tareas con entrada de voz, asistente de IA, recordatorios, calendario y grupos compartidos. La App la desarrolla y mantiene Aleksandr Mnatsakanov (Ucrania), «nosotros». Al usar la App aceptas estas condiciones y la <a href="./privacy.html?lang=es">Política de privacidad</a>.</p>
+
+<h2>1. Cuenta</h2>
+<ul>
+<li>La IA, la sincronización, las notificaciones y los grupos requieren iniciar sesión con Google o Apple. La App no crea ni guarda contraseñas.</li>
+<li><b>Cada método de inicio de sesión es una cuenta distinta.</b> Las tareas y la suscripción de una cuenta de Google no aparecerán en una cuenta de Apple, y viceversa. Inicia sesión de la misma forma que antes.</li>
+<li>Puedes eliminar tu cuenta y todos los datos en los ajustes de la App: «Eliminar la cuenta y todos los datos». Consulta la página de <a href="./delete-data.html?lang=es">eliminación de datos</a>.</li>
+</ul>
+
+<h2>2. Versión gratuita</h2>
+<p>Las tareas, los recordatorios, el calendario, los grupos y la sincronización son gratuitos. Las solicitudes de IA tienen un límite diario: ahora <b>5 solicitudes al día</b>. El límite puede cambiar según la carga y el coste de la IA; el valor actual siempre se muestra en la App.</p>
+
+<h2>3. Suscripción Mynado PRO</h2>
+<div class="card">
+<ul>
+<li><b>Qué obtienes:</b> un límite diario de solicitudes de IA más alto (ahora <b>50 al día</b> en lugar de las 5 gratuitas) y una insignia PRO en la App. Las cifras actuales siempre se muestran en la ventana PRO.</li>
+<li><b>Qué cuenta como solicitud de IA:</b> cada vez que el asistente de IA procesa una frase dicha o escrita, divide una tarea en una lista o realiza cualquier otra acción en la que la App llama a la IA. Crear y editar tareas a mano no consume el límite.</li>
+<li><b>Cuándo se reinicia el límite:</b> una vez al día a las 00:00 UTC. Las solicitudes no usadas no pasan al día siguiente.</li>
+<li><b>Precio:</b> 2,99 $ al mes o el equivalente en tu moneda local. La tienda muestra el precio exacto con los impuestos de tu país antes del pago.</li>
+<li><b>Pago:</b> a través de Google Play (Android) o App Store (iPhone). El cargo se hace en tu cuenta de la tienda al confirmar la compra.</li>
+<li><b>Renovación automática:</b> la suscripción se renueva automáticamente cada mes salvo que la canceles. El cargo del mes siguiente se hace dentro de las 24 horas anteriores al fin del periodo actual.</li>
+<li><b>Cancelación:</b> en cualquier momento en <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener">Google Play → Suscripciones</a> o en el iPhone en «Ajustes → [tu nombre] → Suscripciones». La cancelación surte efecto al final del periodo pagado; hasta entonces PRO sigue funcionando.</li>
+<li><b>Reembolsos:</b> los gestiona la tienda donde compraste la suscripción, según sus reglas: <a href="https://support.google.com/googleplay/answer/2479637" target="_blank" rel="noopener">Google Play</a>, <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener">App Store</a>.</li>
+<li><b>Dónde funciona:</b> PRO está vinculado a la cuenta de Mynado con la que se compró y funciona en todos tus dispositivos con sesión iniciada en esa cuenta. Eliminar tu cuenta o la App <b>no cancela</b> la suscripción: cancélala en la tienda.</li>
+<li><b>Cambios de precio o de límites:</b> los límites gratuito y PRO pueden subir o bajar según la carga y el coste de la IA. El límite PRO siempre será mayor que el gratuito. La tienda avisa con antelación a los suscriptores actuales de una subida de precio. Si reducimos el límite diario de PRO, no afectará a un periodo que ya hayas pagado.</li>
+</ul>
+</div>
+
+<h2>4. IA y recordatorios</h2>
+<ul>
+<li>La IA puede equivocarse: entender mal una fecha u hora, o dividir mal una frase en tareas. Revisa el resultado, sobre todo las fechas y los recordatorios.</li>
+<li>Las notificaciones las entregan Apple y Google. Hacemos lo posible para que lleguen a tiempo, pero la entrega depende de tu teléfono, de su ahorro de batería y de la red. No uses la App como único recordatorio de cosas importantes, por ejemplo, tomar medicamentos.</li>
+<li>En casos raros (sobrecarga o fallo del proveedor de IA), las funciones de IA pueden no estar disponibles temporalmente.</li>
+</ul>
+
+<h2>5. Uso aceptable</h2>
+<p>No está permitido automatizar solicitudes (scripts, bots), eludir los límites diarios, revender el acceso, perturbar el servicio ni publicar contenido ilegal en grupos compartidos. Si se incumplen estas reglas, podemos limitar o cerrar el acceso a las funciones de IA o a la cuenta.</p>
+
+<h2>6. Tus tareas</h2>
+<p>Tus tareas te pertenecen. Solo las usamos para que la App funcione, como se describe en la <a href="./privacy.html?lang=es">Política de privacidad</a>. Los miembros de un grupo ven las tareas compartidas de ese grupo, y tú eres responsable de lo que publicas en él.</p>
+
+<h2>7. Responsabilidad</h2>
+<p>La App se ofrece «tal cual». Trabajamos para que sea fiable y no pierda datos, pero no podemos garantizar un funcionamiento ininterrumpido. En la medida en que lo permita la ley, no somos responsables de pérdidas indirectas, por ejemplo, una reunión perdida porque no llegó una notificación. Esto no limita los derechos del consumidor que no pueden limitarse según la ley de tu país.</p>
+
+<h2>8. App Store</h2>
+<p>Si instalaste la App desde App Store, también se aplica el <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Contrato de licencia de usuario final estándar (EULA)</a> de Apple. Somos nosotros, y no Apple, los responsables de la App y de su soporte.</p>
+
+<h2>9. Cambios</h2>
+<p>Podemos actualizar estas condiciones. La versión vigente siempre está disponible en esta dirección con su fecha de entrada en vigor. Anunciaremos los cambios importantes en la App.</p>
+
+<h2>10. Contacto</h2>
+<p>Preguntas, problemas con la suscripción, sugerencias: <a href="mailto:support@mynado.app">support@mynado.app</a></p>
+</div>
 </div>
 </body>
 </html>

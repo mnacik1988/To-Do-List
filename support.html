@@ -55,12 +55,14 @@
   html[data-show="fr"] span[data-lang="fr"]{ display:inline; }
   html[data-show="pl"] div[data-lang="pl"]{ display:block; }
   html[data-show="pl"] span[data-lang="pl"]{ display:inline; }
+  html[data-show="es"] div[data-lang="es"]{ display:block; }
+  html[data-show="es"] span[data-lang="es"]{ display:inline; }
   h3{ font-size:16px; margin:20px 0 6px; }
 </style>
 </head>
-<body data-title-ru="Поддержка Mynado" data-title-uk="Підтримка Mynado" data-title-en="Mynado Support" data-title-de="Mynado-Support" data-title-fr="Support Mynado" data-title-pl="Wsparcie — Mynado">
+<body data-title-ru="Поддержка Mynado" data-title-uk="Підтримка Mynado" data-title-en="Mynado Support" data-title-de="Mynado-Support" data-title-fr="Support Mynado" data-title-pl="Wsparcie — Mynado" data-title-es="Soporte de Mynado">
 <script>(function(){
-  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1};
+  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1,es:1};
   var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';
   var n=String(navigator.language||'').slice(0,2).toLowerCase();
   var l=ok[q]?q:(ok[n]?n:'en');
@@ -73,8 +75,8 @@ document.addEventListener('DOMContentLoaded',function(){ mynLang(document.docume
 function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.close(); }catch(e){} setTimeout(function(){ location.href='./'; },300); }</script>
 <div class="wrap">
 <div class="top">
-<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span></button>
-<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button></div>
+<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span><span data-lang="es">← Atrás</span></button>
+<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button><button type="button" data-l="es" onclick="mynLang('es')">ES</button></div>
 </div>
 
 <div data-lang="ru">
@@ -275,6 +277,39 @@ function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.
 </ul>
 </div>
 
+
+<div data-lang="es">
+<h1>Soporte de Mynado</h1>
+<div class="upd">Lista de tareas por voz · desarrollador: Aleksandr Mnatsakanov</div>
+
+<div class="card">
+<p><b>Escríbenos:</b> <a href="mailto:support@mynado.app">support@mynado.app</a><br>Normalmente respondemos en 1–2 días. Para resolverlo más rápido, incluye <b>«Mi ID»</b> de los ajustes de la app, el modelo de tu teléfono y la versión de Mynado (al final de los ajustes).</p>
+</div>
+
+<h2>Preguntas frecuentes</h2>
+
+<h3>La entrada de voz no funciona</h3>
+<p>Permite el acceso al micrófono y al reconocimiento de voz. iPhone: Ajustes → Mynado → activa «Micrófono» y «Reconocimiento de voz». Android: Ajustes → Aplicaciones → Mynado → Permisos → Micrófono.</p>
+
+<h3>No llegan los recordatorios</h3>
+<p>Comprueba que la tarea tenga una hora y que las notificaciones de Mynado estén permitidas (iPhone: Ajustes → Notificaciones → Mynado). En Android, desactiva la optimización de batería para Mynado: Ajustes → Aplicaciones → Mynado → Batería → «Sin restricciones».</p>
+
+<h3>Mis tareas desaparecieron al iniciar sesión</h3>
+<p>Iniciar sesión con Google e iniciar sesión con Apple son <b>cuentas distintas</b>. Cierra sesión y vuelve a entrar de la misma forma que antes: las tareas se guardan en la cuenta donde se crearon.</p>
+
+<h3>Cómo funciona la suscripción PRO</h3>
+<p>La versión gratuita incluye ahora 5 solicitudes de IA al día; PRO da 50 (los límites pueden cambiar; las cifras actuales siempre están en la ventana PRO). Para suscribirte: Ajustes → «Pasar a PRO». Si ya pagaste y PRO no aparece, toca «Restaurar compra» en la ventana PRO. Para cancelar: iPhone — Ajustes → [tu nombre] → Suscripciones; Android — Google Play → Suscripciones. Más detalles en las <a href="./terms.html?lang=es">Condiciones de uso</a>.</p>
+
+<h3>Cómo eliminar mi cuenta</h3>
+<p>Ajustes → «Eliminar la cuenta y todos los datos». Qué se elimina y qué se conserva se explica en la página de <a href="./delete-data.html?lang=es">eliminación de datos</a>.</p>
+
+<h2>Documentos</h2>
+<ul>
+<li><a href="./terms.html?lang=es">Condiciones de uso</a></li>
+<li><a href="./privacy.html?lang=es">Política de privacidad</a></li>
+<li><a href="./delete-data.html?lang=es">Eliminación de la cuenta y los datos</a></li>
+</ul>
+</div>
 </div>
 </body>
 </html>

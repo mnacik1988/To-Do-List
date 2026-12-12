@@ -54,11 +54,13 @@
   html[data-show="fr"] span[data-lang="fr"]{ display:inline; }
   html[data-show="pl"] div[data-lang="pl"]{ display:block; }
   html[data-show="pl"] span[data-lang="pl"]{ display:inline; }
+  html[data-show="es"] div[data-lang="es"]{ display:block; }
+  html[data-show="es"] span[data-lang="es"]{ display:inline; }
 </style>
 </head>
-<body data-title-ru="Удаление аккаунта и данных — Mynado" data-title-uk="Видалення акаунта й даних — Mynado" data-title-en="Account & Data Deletion — Mynado" data-title-de="Konto- und Datenlöschung — Mynado" data-title-fr="Suppression du compte et des données — Mynado" data-title-pl="Usuwanie konta i danych — Mynado">
+<body data-title-ru="Удаление аккаунта и данных — Mynado" data-title-uk="Видалення акаунта й даних — Mynado" data-title-en="Account & Data Deletion — Mynado" data-title-de="Konto- und Datenlöschung — Mynado" data-title-fr="Suppression du compte et des données — Mynado" data-title-pl="Usuwanie konta i danych — Mynado" data-title-es="Eliminación de la cuenta y los datos — Mynado">
 <script>(function(){
-  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1};
+  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1,es:1};
   var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';
   var n=String(navigator.language||'').slice(0,2).toLowerCase();
   var l=ok[q]?q:(ok[n]?n:'en');
@@ -71,8 +73,8 @@ document.addEventListener('DOMContentLoaded',function(){ mynLang(document.docume
 function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.close(); }catch(e){} setTimeout(function(){ location.href='./'; },300); }</script>
 <div class="wrap">
 <div class="top">
-<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span></button>
-<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button></div>
+<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span><span data-lang="es">← Atrás</span></button>
+<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button><button type="button" data-l="es" onclick="mynLang('es')">ES</button></div>
 </div>
 
 <div data-lang="ru">
@@ -327,6 +329,48 @@ function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.
 <p>Détails dans la <a href="./privacy.html?lang=fr">Politique de confidentialité</a>.</p>
 </div>
 
+
+<div data-lang="es">
+<h1>Eliminación de la cuenta y los datos — Mynado</h1>
+<div class="upd">App: Mynado · Desarrollador: Aleksandr · support@mynado.app · actualizado el 30 de octubre de 2026</div>
+
+<p>Mynado no tiene un sistema de cuentas propio: inicias sesión con tu cuenta de Google o de Apple. Esta página explica cómo eliminar tus datos y qué ocurre con ellos.</p>
+
+<h2>Cómo eliminar tus datos</h2>
+<ul>
+<li>Abre Mynado y toca el <b>icono del engranaje</b> en la esquina superior derecha.</li>
+<li>Toca <b>«Eliminar la cuenta y todos los datos»</b> y confirma.</li>
+<li>Inicio de sesión con Google: para retirar también el acceso de Mynado, ve a Cuenta de Google → Seguridad → Acceso de terceros → quita Mynado.</li>
+<li>Iniciar sesión con Apple: la App retira el acceso automáticamente al eliminar la cuenta. También puedes revisarlo en Ajustes del iPhone → [tu nombre] → Iniciar sesión con Apple.</li>
+</ul>
+<p>También puedes solicitar la eliminación por correo a <a href="mailto:support@mynado.app">support@mynado.app</a>; atendemos las solicitudes en un plazo de 30 días.</p>
+
+<h2>Qué se elimina</h2>
+<ul>
+<li><b>Tareas</b>: se eliminan del dispositivo de inmediato, y de nuestro servidor si tenías la sesión iniciada.</li>
+<li><b>Recordatorios</b>: se eliminan del servidor.</li>
+<li><b>Suscripciones a notificaciones push</b>: se eliminan en todos los dispositivos.</li>
+<li><b>Tu nombre (apodo)</b>: se elimina del servidor; los demás dejan de verlo.</li>
+<li><b>Idioma de la interfaz y ajustes de notificaciones de cada grupo</b>: se eliminan.</li>
+<li><b>Pertenencia a grupos</b>: sales de todos los grupos de los que eras miembro. Un grupo en el que eras el <b>único</b> miembro se elimina junto con sus tareas.</li>
+</ul>
+
+<h2>Qué se conserva y durante cuánto tiempo</h2>
+<div class="card">
+<ul>
+<li><b>Las tareas eliminadas se conservan como marcas de «eliminada» hasta 90 días.</b> No contienen el texto de la tarea, solo el identificador y el hecho de la eliminación. Así la eliminación llega a tus otros dispositivos aunque estuvieran apagados en ese momento. Pasados 90 días, el registro se borra.</li>
+<li><b>Las tareas compartidas que creaste dentro de un grupo se quedan en el grupo</b>: pertenecen a todos sus miembros, no solo a ti. Si quieres que desaparezcan, elimínalas antes dentro del grupo.</li>
+<li><b>Tu suscripción PRO no se cancela</b> al eliminar los datos: pertenece a tu cuenta de Google Play o de App Store. Cancélala en <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener">Google Play → Suscripciones</a> o en el iPhone en Ajustes → [tu nombre] → Suscripciones; si no, el cobro continúa.</li>
+</ul>
+<p>No se conserva nada más. En ningún momento guardamos correo electrónico, nombre, foto, contraseña ni datos de pago, y no mantenemos perfiles de analítica ni de publicidad.</p>
+</div>
+
+<h2>Si administras un grupo</h2>
+<p>Si eres el único administrador de un grupo que todavía tiene otros miembros, la app te pedirá que pases la administración a otra persona antes de eliminar tu cuenta. De lo contrario, el grupo se quedaría sin administrador, y eliminarlo sin más destruiría las tareas de los demás miembros.</p>
+
+<h2>Ver también</h2>
+<p>Consulta nuestra <a href="./privacy.html?lang=es">Política de privacidad</a> completa para saber cómo se tratan los datos.</p>
+</div>
 </div>
 </body>
 </html>
