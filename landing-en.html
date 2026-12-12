@@ -13,6 +13,7 @@
 <link rel="alternate" hreflang="fr" href="https://mynado.app/fr">
 <link rel="alternate" hreflang="pl" href="https://mynado.app/pl">
 <link rel="alternate" hreflang="es" href="https://mynado.app/es">
+<link rel="alternate" hreflang="pt-BR" href="https://mynado.app/pt">
 <link rel="alternate" hreflang="x-default" href="https://mynado.app/en">
 <link rel="canonical" href="https://mynado.app/en">
 <meta property="og:type" content="website">
@@ -38,7 +39,7 @@
 }catch(e){}})();</script>
 <script>(function(){try{
   // Автовыбор языка на главной: только для людей, не для поисковых роботов.
-  var PAGES={ru:"/",en:"/en",uk:"/uk",de:"/de",fr:"/fr",pl:"/pl",es:"/es"};
+  var PAGES={ru:"/",en:"/en",uk:"/uk",de:"/de",fr:"/fr",pl:"/pl",es:"/es",pt:"/pt"};
   if(window.__mynadoApp) return;
   if(document.documentElement.lang!=="ru"||location.pathname!=="/") return;
   if(/bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent)) return;
@@ -346,7 +347,7 @@ footer .sp{margin-left:auto}
     <div class="nav">
       <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Mynado</a>
       <nav aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#groups">Groups</a><a href="#pro">PRO</a></nav>
-      <select class="lang-sel" aria-label="Language" data-lang-sel><option value="ru">Русский</option><option value="uk">Українська</option><option value="en" selected>English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option><option value="es">Español</option></select>
+      <select class="lang-sel" aria-label="Language" data-lang-sel><option value="ru">Русский</option><option value="uk">Українська</option><option value="en" selected>English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="pl">Polski</option><option value="es">Español</option><option value="pt">Português</option></select>
       <a class="btn btn-paper" href="#download">Download</a>
     </div>
 
@@ -513,10 +514,10 @@ footer .sp{margin-left:auto}
   <section>
     <div class="band">
       <div>
-        <span class="eyebrow">Seven languages</span>
+        <span class="eyebrow">Eight languages</span>
         <h3>Speak your language</h3>
-        <p>Interface, voice and notifications in seven languages. Keep the app in one language and speak another.</p>
-        <div class="langs"><span>Русский</span><span>Українська</span><span>English</span><span>Deutsch</span><span>Français</span><span>Polski</span><span>Español</span></div>
+        <p>Interface, voice and notifications in eight languages. Keep the app in one language and speak another.</p>
+        <div class="langs"><span>Русский</span><span>Українська</span><span>English</span><span>Deutsch</span><span>Français</span><span>Polski</span><span>Español</span><span>Português</span></div>
       </div>
       <div>
         <span class="eyebrow">Offline</span>
@@ -731,7 +732,7 @@ footer .sp{margin-left:auto}
 </script>
 
 <script>(function(){try{
-  var PAGES={ru:"/",en:"/en",uk:"/uk",de:"/de",fr:"/fr",pl:"/pl",es:"/es"};
+  var PAGES={ru:"/",en:"/en",uk:"/uk",de:"/de",fr:"/fr",pl:"/pl",es:"/es",pt:"/pt"};
   var sel=document.querySelector("[data-lang-sel]");
   if(sel) sel.addEventListener("change",function(){ try{localStorage.setItem("mynado-site-lang",sel.value);}catch(e){} location.href=PAGES[sel.value]+location.search; });
 }catch(e){}})();</script>

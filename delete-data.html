@@ -56,11 +56,13 @@
   html[data-show="pl"] span[data-lang="pl"]{ display:inline; }
   html[data-show="es"] div[data-lang="es"]{ display:block; }
   html[data-show="es"] span[data-lang="es"]{ display:inline; }
+  html[data-show="pt"] div[data-lang="pt"]{ display:block; }
+  html[data-show="pt"] span[data-lang="pt"]{ display:inline; }
 </style>
 </head>
-<body data-title-ru="Удаление аккаунта и данных — Mynado" data-title-uk="Видалення акаунта й даних — Mynado" data-title-en="Account & Data Deletion — Mynado" data-title-de="Konto- und Datenlöschung — Mynado" data-title-fr="Suppression du compte et des données — Mynado" data-title-pl="Usuwanie konta i danych — Mynado" data-title-es="Eliminación de la cuenta y los datos — Mynado">
+<body data-title-ru="Удаление аккаунта и данных — Mynado" data-title-uk="Видалення акаунта й даних — Mynado" data-title-en="Account & Data Deletion — Mynado" data-title-de="Konto- und Datenlöschung — Mynado" data-title-fr="Suppression du compte et des données — Mynado" data-title-pl="Usuwanie konta i danych — Mynado" data-title-es="Eliminación de la cuenta y los datos — Mynado" data-title-pt="Exclusão da conta e dos dados — Mynado">
 <script>(function(){
-  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1,es:1};
+  var ok={ru:1,uk:1,en:1,de:1,fr:1,pl:1,es:1,pt:1};
   var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1]||'';
   var n=String(navigator.language||'').slice(0,2).toLowerCase();
   var l=ok[q]?q:(ok[n]?n:'en');
@@ -73,8 +75,8 @@ document.addEventListener('DOMContentLoaded',function(){ mynLang(document.docume
 function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.close(); }catch(e){} setTimeout(function(){ location.href='./'; },300); }</script>
 <div class="wrap">
 <div class="top">
-<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span><span data-lang="es">← Atrás</span></button>
-<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button><button type="button" data-l="es" onclick="mynLang('es')">ES</button></div>
+<button class="back" type="button" onclick="mynBack()"><span data-lang="ru">← Назад</span><span data-lang="uk">← Назад</span><span data-lang="en">← Back</span><span data-lang="de">← Zurück</span><span data-lang="fr">← Retour</span><span data-lang="pl">← Wstecz</span><span data-lang="es">← Atrás</span><span data-lang="pt">← Voltar</span></button>
+<div class="langs"><button type="button" data-l="ru" onclick="mynLang('ru')">RU</button><button type="button" data-l="uk" onclick="mynLang('uk')">UA</button><button type="button" data-l="en" onclick="mynLang('en')">EN</button><button type="button" data-l="de" onclick="mynLang('de')">DE</button><button type="button" data-l="fr" onclick="mynLang('fr')">FR</button><button type="button" data-l="pl" onclick="mynLang('pl')">PL</button><button type="button" data-l="es" onclick="mynLang('es')">ES</button><button type="button" data-l="pt" onclick="mynLang('pt')">PT</button></div>
 </div>
 
 <div data-lang="ru">
@@ -330,6 +332,47 @@ function mynBack(){ if(history.length>1){ history.back(); return; } try{ window.
 </div>
 
 
+<div data-lang="pt">
+<h1>Exclusão da conta e dos dados — Mynado</h1>
+<div class="upd">App: Mynado · Desenvolvedor: Aleksandr · support@mynado.app · atualizado em 30 de outubro de 2026</div>
+
+<p>O Mynado não tem um sistema de contas próprio: você entra com sua conta Google ou Apple. Esta página explica como excluir seus dados e o que acontece com eles.</p>
+
+<h2>Como excluir seus dados</h2>
+<ul>
+<li>Abra o Mynado e toque no <b>ícone de engrenagem</b> no canto superior direito.</li>
+<li>Toque em <b>«Excluir a conta e todos os dados»</b> e confirme.</li>
+<li>Login com o Google: para retirar também o acesso do Mynado, vá em Conta do Google → Segurança → Acesso de terceiros → remova o Mynado.</li>
+<li>Iniciar sessão com a Apple: o App retira o acesso automaticamente ao excluir a conta. Você também pode conferir em Ajustes do iPhone → [seu nome] → Iniciar Sessão com a Apple.</li>
+</ul>
+<p>Você também pode pedir a exclusão por e-mail para <a href="mailto:support@mynado.app">support@mynado.app</a>; atendemos os pedidos em até 30 dias.</p>
+
+<h2>O que é excluído</h2>
+<ul>
+<li><b>Tarefas</b>: são excluídas do dispositivo na hora, e do nosso servidor se você estava conectado.</li>
+<li><b>Lembretes</b>: são excluídos do servidor.</li>
+<li><b>Inscrições de notificações push</b>: são excluídas em todos os dispositivos.</li>
+<li><b>Seu nome (apelido)</b>: é excluído do servidor; os outros deixam de vê-lo.</li>
+<li><b>Idioma da interface e configurações de notificação de cada grupo</b>: são excluídos.</li>
+<li><b>Participação em grupos</b>: você sai de todos os grupos dos quais era membro. Um grupo em que você era o <b>único</b> membro é excluído junto com as tarefas.</li>
+</ul>
+
+<h2>O que é mantido e por quanto tempo</h2>
+<div class="card">
+<ul>
+<li><b>As tarefas excluídas ficam guardadas como marcas de «excluída» por até 90 dias.</b> Elas não contêm o texto da tarefa, só o identificador e o fato da exclusão. Assim a exclusão chega aos seus outros dispositivos, mesmo que estivessem desligados naquele momento. Depois de 90 dias, o registro é apagado.</li>
+<li><b>As tarefas compartilhadas que você criou dentro de um grupo continuam no grupo</b>: elas pertencem a todos os membros, não só a você. Se quiser que sumam, exclua-as antes dentro do grupo.</li>
+<li><b>Sua assinatura PRO não é cancelada</b> ao excluir os dados: ela pertence à sua conta do Google Play ou da App Store. Cancele em <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener">Google Play → Assinaturas</a> ou no iPhone em Ajustes → [seu nome] → Assinaturas; caso contrário, a cobrança continua.</li>
+</ul>
+<p>Nada mais é mantido. Em nenhum momento guardamos e-mail, nome, foto, senha ou dados de pagamento, e não mantemos perfis de análise nem de publicidade.</p>
+</div>
+
+<h2>Se você administra um grupo</h2>
+<p>Se você é o único administrador de um grupo que ainda tem outros membros, o app vai pedir que você passe a administração para outra pessoa antes de excluir sua conta. Caso contrário, o grupo ficaria sem administrador, e excluí-lo simplesmente destruiria as tarefas dos outros membros.</p>
+
+<h2>Veja também</h2>
+<p>Consulte nossa <a href="./privacy.html?lang=pt">Política de privacidade</a> completa para saber como os dados são tratados.</p>
+</div>
 <div data-lang="es">
 <h1>Eliminación de la cuenta y los datos — Mynado</h1>
 <div class="upd">App: Mynado · Desarrollador: Aleksandr · support@mynado.app · actualizado el 30 de octubre de 2026</div>
