@@ -1153,7 +1153,7 @@ function initGoogleSignIn(){
   });
 }
 window.addEventListener('load', function(){ setTimeout(initGoogleSignIn, 300); });
-var APP_VERSION = '1.189';
+var APP_VERSION = '1.190';
 var VAPID_PUBLIC_KEY = 'BAvR2FKlBVlxqD-nxMCmCHtXEFh_sBjVKdVAkmmW7JEuafxWCM_dsK-00oFuE9Tf5r3wBBr2gEIiYhAmHlANSzg';
 
 /* ── Helpers ── */
@@ -2011,6 +2011,42 @@ function localParseTime(text){
   if(cfg.midnightWord && t.indexOf(cfg.midnightWord)>=0) return '00:00';
   return '';
 }
+// «Через 30 минут», «через полчаса», «через час» (23.12.2026, жалоба Александра): раньше не ставилось
+// ничего — ИИ знал только сегодняшнюю дату, а не текущее время, разбор без ИИ таких фраз не знал.
+// Считаем от «сейчас» сами; результат перекрывает и ответ ИИ (арифметику модели не проверить).
+var REL_TIME={
+  ru:{pre:'через',half:'пол\\s*часа',oneHalf:'полтора\\s+часа',min:'мин',hour:'час'},
+  uk:{pre:'через',half:'пів\\s*години',oneHalf:'півтори\\s+години',min:'хв',hour:'годин'},
+  en:{pre:'in|after',half:'half\\s+an\\s+hour|a\\s+half\\s+hour|half\\s+hour',oneHalf:'an?\\s+hour\\s+and\\s+a\\s+half|one\\s+and\\s+a\\s+half\\s+hours?',min:'min',hour:'hour'},
+  de:{pre:'in',half:'einer\\s+halben\\s+stunde',oneHalf:'eineinhalb\\s+stunden|anderthalb\\s+stunden',min:'minute',hour:'stunde'},
+  pl:{pre:'za',half:'pół\\s+godziny',oneHalf:'półtorej\\s+godziny',min:'minut',hour:'godzin'},
+  fr:{pre:'dans',half:'une\\s+demi-?\\s*heure',oneHalf:'une\\s+heure\\s+et\\s+demie',min:'minute',hour:'heure'},
+  es:{pre:'en|dentro\\s+de',half:'media\\s+hora',oneHalf:'una\\s+hora\\s+y\\s+media|hora\\s+y\\s+media',min:'minuto',hour:'hora'},
+  pt:{pre:'em|daqui\\s+a|dentro\\s+de',half:'meia\\s+hora',oneHalf:'uma\\s+hora\\s+e\\s+meia|hora\\s+e\\s+meia',min:'minuto',hour:'hora'}
+};
+function localParseRelative(text){
+  var c=REL_TIME[state.lang]||REL_TIME.ru, cfg=localParseCfg(), t=lpNorm(text), mins=0, m;
+  var B='(?:^|[\\s,.;:!?])(?:'+c.pre+')\\s+';
+  if((m=new RegExp(B+'(?:'+c.oneHalf+')','i').exec(t))) mins=90;
+  else if((m=new RegExp(B+'(?:'+c.half+')','i').exec(t))) mins=30;
+  else if((m=new RegExp(B+'(?:(\\d+|[^\\s\\d,.;:!?]+)\\s+)?('+c.min+'|'+c.hour+')[^\\s,.;:!?]*','i').exec(t))){
+    var n=1;
+    if(m[1]){ n=/^\d+$/.test(m[1])?parseInt(m[1],10):(cfg.numWords[m[1]]||{an:1,einer:1,einem:1,'jedną':1}[m[1]]); if(!n) return null; }
+    mins=new RegExp('^'+c.min,'i').test(m[2])?n:n*60;
+  }
+  if(!mins||mins>48*60) return null;
+  var d=new Date(Date.now()+mins*60000);
+  return {date:fmtDate(d), time:pad(d.getHours())+':'+pad(d.getMinutes()), phrase:m[0].trim()};
+}
+// Строка для ИИ: текущее время + правило про «через N минут/часов».
+function aiNowRule(group){
+  var d=new Date();
+  return 'Current local time is '+pad(d.getHours())+':'+pad(d.getMinutes())+'. A RELATIVE time ("через 30 минут", "через полчаса", "через час", "in 2 hours", "za pół godziny", "en media hora") means current time + that offset: '+
+    (group?'write the resulting clock time at the end of the task name and set date to the day it falls on (tomorrow if it passes midnight). Never keep the relative words themselves.\n'
+          :'set reminderTime to the result and date to the day it falls on (tomorrow if it passes midnight). Never drop such a time and never leave it in the task name.\n');
+}
+// Ответ ИИ по задаче: если в речи было «через N минут», ставим точно посчитанное время.
+function applyRelTime(task, rel){ if(task&&rel){ task.date=rel.date; task.reminderTime=rel.time; } }
 function localCleanText(text){
   var cfg=localParseCfg();
   var t=text;
@@ -4221,8 +4257,10 @@ function addTaskLocallyFromVoice(transcript, dayDate, undated){
 // Разбор речи БЕЗ ИИ в одну задачу (объект, ничего не добавляет). Общий для личных задач и групп.
 function localVoiceTask(transcript, dayDate, undated){
   var localDate=dayDate||localParseDate(transcript, undated?'':undefined);
-  var localText=localCleanText(transcript)||transcript;
   var localTime=localParseTime(transcript);
+  var rel=dayDate?null:localParseRelative(transcript);
+  if(rel){ localDate=rel.date; localTime=rel.time; }
+  var localText=localCleanText(rel?String(transcript).replace(new RegExp(rel.phrase.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' '):transcript)||transcript;
   // Длинное сообщение (пример Александра: жена прислала список покупок
   // сплошным текстом) раньше целиком уезжало в НАЗВАНИЕ задачи и обрезалось
   // на 120 символах — остальное пропадало. Теперь пробуем разложить его на
@@ -4286,7 +4324,7 @@ function processTranscript(transcript){
   // ADD прилетает EDIT в пустоту (баг с телефона Александра, 2026-07-14).
   var existingTasks=allTasks().filter(function(t){return !t.done;}).map(function(t){return {text:t.text,date:t.date||''};});
   var prompt=
-    'Today is '+today+'. Voice message: "'+transcript+'".\n'+
+    'Today is '+today+'. '+aiNowRule()+'Voice message: "'+transcript+'".\n'+
     'User tasks (NOT completed; completed tasks are excluded on purpose — never treat this voice message as editing something that is not in this list): '+JSON.stringify(existingTasks)+'.\n\n'+
     'IMPORTANT: Respond in the same language as the voice message.\n\n'+
     'Decide what the user wants:\n\n'+
@@ -4354,6 +4392,7 @@ function processTranscript(transcript){
       if(!data.tasks.length) data.type='';
     }
     if(data.type==='edit'&&data.find){
+      var relE=localParseRelative(transcript); if(relE){ data.changes=data.changes||{}; data.changes.date=relE.date; data.changes.reminderTime=relE.time; }
       var editRes=applyAiEdit(data.find,data.changes||{});
       if(editRes==='ok'){
         rebalanceSections();
@@ -4387,6 +4426,7 @@ function processTranscript(transcript){
       }
     } else if(data.type==='add'&&Array.isArray(data.tasks)&&data.tasks.length){
       if(dayDate){ data.tasks.forEach(function(t){ t.date=dayDate; }); state.dsShowAdd=false; }
+      else if(data.tasks.length===1) applyRelTime(data.tasks[0], localParseRelative(transcript));
       // Страховка к подсказке в промпте: если модель всё же вернула
       // сегодняшнее число, считаем это её привычкой, а не словами юзера, —
       // в разделе «Задачи» такое обнуляем. Названную дату («завтра», «в
@@ -4584,6 +4624,7 @@ function aiApply(transcript){
     else if(err||!data){ state.aiProc=false; state.aiNote='⚠️ '+((err&&err.offline)?L.ai_conn_offline:L.ai_failed); anim.aiNote=true; if(err&&(err.offline||err.aiDown)) listFallback(); render(); }
     else {
       var stillOpen=!(isEdit && !state.gEdit && !state.edit);
+      var relE=localParseRelative(transcript); if(relE){ data.date=relE.date; data.reminderTime=relE.time; }
       applyEdit(data,isEdit,m,'✓ AI');
       var items=Array.isArray(data.items)?data.items.filter(function(x){ return typeof x==='string' && x.trim(); }):[];
       if(stillOpen && items.length) putChecklistItems(items);
@@ -4599,7 +4640,7 @@ function aiEditPrompt(src,transcript,today){
   var cl=(src.checklist||[]).map(function(c){ return c&&c.text; }).filter(Boolean);
   return 'You are a task editor. The task is: name="'+(src.text||'')+'", date="'+(src.date||'')+'", reminderTime="'+(src.reminderTime||'')+'", description="'+(src.desc||'')+'", checklist='+JSON.stringify(cl)+'.'+NL+
     'The user said: "'+transcript+'".'+NL+
-    'Today is '+today+' ('+wd+'). Figure out what the user wants and output the new values. For any field the user did NOT mention, output an empty string "" meaning keep the current value. Never invent changes the user did not ask for. One phrase may change several things at once.'+NL+
+    'Today is '+today+' ('+wd+'). '+aiNowRule()+'Figure out what the user wants and output the new values. For any field the user did NOT mention, output an empty string "" meaning keep the current value. Never invent changes the user did not ask for. One phrase may change several things at once.'+NL+
     'Output ONLY this JSON, nothing else: {"text":"","priority":"","desc":"","date":"","reminderTime":"","items":[]}'+NL+
     'Rules:'+NL+
     '- text = new task name ONLY if the user explicitly renames the task.'+NL+
@@ -5531,10 +5572,19 @@ function onGroupMic(){
 }
 function processGroupTranscript(transcript, g){
   var today=todayStr();
-  function addLocal(){ groupPostNewTasks(g,[localVoiceTask(transcript, null, true)]); }
+  // В группе время не ставит напоминание, а пишется в конце названия («… в 10:00»).
+  var rel=localParseRelative(transcript);
+  function relName(t){
+    if(!t||!rel) return t;
+    t.date=rel.date;
+    var nm=String(t.text||'');
+    t.text=/\d{1,2}[:.]\d{2}\s*$/.test(nm)?nm.replace(/\d{1,2}[:.]\d{2}(\s*)$/,rel.time+'$1'):(nm+' '+rel.time);
+    return t;
+  }
+  function addLocal(){ groupPostNewTasks(g,[relName(localVoiceTask(transcript, null, true))]); }
   if(!state.aiParseOn){ state.gProc=false; addLocal(); render(); return; }
   var prompt=
-    'Today is '+today+'. Voice message: "'+transcript+'".\n'+
+    'Today is '+today+'. '+aiNowRule(true)+'Voice message: "'+transcript+'".\n'+
     'The user is adding tasks to a SHARED group list (family, friends, team). Everything in the message is NEW tasks to add — never edits of existing tasks and never questions.\n'+
     'IMPORTANT: write tasks in the same language as the voice message.\n\n'+
     'Different errands (different actions, e.g. "забрать посылку и оплатить интернет") become separate tasks.\n'+
@@ -5563,6 +5613,7 @@ function processGroupTranscript(transcript, g){
     }
     // Длинную диктовку, ставшую ОДНОЙ задачей, кладём целиком в описание (как в личных задачах).
     if(transcript.length>VOICE_LONG_CHARS&&tasks.length===1&&!tasks[0].desc) tasks[0].desc=transcript;
+    if(tasks.length===1) relName(tasks[0]);
     groupPostNewTasks(g,tasks);
     render();
   });
